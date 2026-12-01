@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<title>Nithya's Spelling Bee — Letters Only 🐝</title>
+<title>Nithya's Spelling Bee — Page Practice 🐝</title>
 <style>
 :root{--ink:#182341;--muted:#66738c;--sky:#eaf5ff;--cream:#fffbef;--gold:#ffca4b;--yellow:#ffeb9a;--blue:#3861c8;--light:#fff;--purple:#7250bc;--green:#1a9871;--red:#ce5479;--stroke:#dbe4f0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#e8ddff,transparent 45%),radial-gradient(ellipse at 0% 20%,#fff0b0,transparent 38%),#f4f8ff;color:var(--ink);font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
@@ -107,6 +107,11 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 
 @media(max-width:780px){.wrapper{padding-top:9px}.levels{margin-bottom:12px}.panel{padding:14px}.question{margin:11px 0;padding:14px}.audio{margin:9px 0}.title{margin:10px 0 6px}.answer-mode{margin:10px 0}.overview-summary{padding:11px 12px}.overview-summary-right{gap:4px}.overview-expand{font-size:11px}}
 @media(max-width:420px){.overview-summary{flex-wrap:wrap}.overview-summary>span:first-child{font-size:14px}.overview-expand{font-size:10px}.level{padding:9px 6px;min-width:90px;font-size:12px}.level .bubble{width:24px;height:24px}}
+.page-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--stroke);border-radius:16px;padding:10px 14px;margin:-8px 0 15px;box-shadow:0 5px 15px #364f8a10}
+.page-filter label{font-size:14px;color:var(--ink);font-weight:800;white-space:nowrap}
+.page-filter select{font-size:14px;font-weight:800;background:#f4f2ff;border:2px solid #d7cdf4;color:var(--ink);border-radius:11px;padding:9px 11px;max-width:100%;flex:1;min-width:210px}
+.page-scope{font-size:12px;font-weight:750;color:#556584;flex:1;min-width:165px}
+@media(max-width:620px){.page-filter{padding:9px 12px;gap:6px}.page-filter label{width:100%}.page-filter select{width:100%;flex-basis:100%}.page-scope{font-size:11px;min-width:0}}
 </style>
 </head>
 <body>
@@ -119,6 +124,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 </div>
 </details>
 <nav class="levels" aria-label="Difficulty level"><button class="level active" data-level="1"><span class="bubble">🌱</span> One Bee</button><button class="level" data-level="2"><span class="bubble">🌻</span> Two Bee</button><button class="level" data-level="3"><span class="bubble">🏆</span> Three Bee</button></nav>
+<div class="page-filter"><label for="pageSelect">📄 <b>Practice study-list page</b></label><select id="pageSelect" aria-label="Choose an original Spelling Bee study-list page"><option value="all">Both pages in this Bee level</option><option value="1">Page 1 · One Bee (76 words)</option><option value="2">Page 2 · One Bee (74 words)</option><option value="3">Page 3 · Two Bee (76 words)</option><option value="4">Page 4 · Two Bee (74 words)</option><option value="5">Page 5 · Three Bee (67 words)</option><option value="6">Page 6 · Three Bee (83 words)</option></select><span class="page-scope" id="pageScope" aria-live="polite">All pages in this level</span></div>
 <div class="grid">
 <section class="panel" aria-label="Spelling practice">
 <div class="ribbon"><span class="tag" id="context">🌱 One Bee</span><span class="label" id="levelCount">0 of 150 mastered</span></div><div class="progress" role="progressbar" aria-label="Level mastery" aria-valuemin="0" aria-valuemax="100" id="levelProgress"><div style="width:0%" id="progressFill"></div></div>
@@ -173,17 +179,19 @@ const WORDS=[{"id":"1-1-1","level":1,"page":1,"word":"ran","accepted":["ran"],"c
 const $=id=>document.getElementById(id);
 const KEY='nithya-spelling-bee-v1';
 const byId=new Map(WORDS.map(w=>[w.id,w]));
-const emptyState=()=>({version:1,unlocked:0,spentBreaks:0,stats:{points:0,streak:0,best:0,correct:0,firstTry:0,attempts:0},words:{},history:[],day:'',dayCorrect:0,sounds:true,voiceURI:'',voiceRate:0.85,voiceStyle:'coach',inputMode:'type'});
+const emptyState=()=>({version:1,unlocked:0,spentBreaks:0,stats:{points:0,streak:0,best:0,correct:0,firstTry:0,attempts:0},words:{},history:[],day:'',dayCorrect:0,sounds:true,voiceURI:'',voiceRate:0.85,voiceStyle:'coach',inputMode:'type',studyPage:'all',studyLevel:1});
 let state=emptyState();
 try{let saved=JSON.parse(localStorage.getItem(KEY)||'null'); if(saved&&saved.version===1){state={...emptyState(),...saved,stats:{...emptyState().stats,...saved.stats}}}}catch(e){}
-let level=1, mode='all', current=null,tries=0,hintUsed=false,done=false,step=Math.max(0,...Object.values(state.words).map(r=>r.last||0)),lastId=null,session={shown:0,correct:0,wrong:0},speaking=false;
+let level=(Number.isInteger(Number(state.studyLevel)) && Number(state.studyLevel)>=1 && Number(state.studyLevel)<=3 ? Number(state.studyLevel) : 1), mode='all', current=null,tries=0,hintUsed=false,done=false,step=Math.max(0,...Object.values(state.words).map(r=>r.last||0)),lastId=null,session={shown:0,correct:0,wrong:0},speaking=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){notify('Storage unavailable. Export progress to save.')}}
 function today(){return new Date().toLocaleDateString('en-CA')}
 function newDay(){if(state.day!==today()){state.day=today();state.dayCorrect=0;save()}}
 function record(w){if(!state.words[w.id])state.words[w.id]={seen:0,correct:0,firstTry:0,misses:0,consecutive:0,confidence:0,due:0,last:0};return state.words[w.id]}
 function wordStatus(w){const r=state.words[w.id];if(!r||!r.seen)return 'new';if(r.consecutive>=2)return 'confident';if(r.misses>0&&(r.consecutive===0||r.misses>r.correct))return 'tricky';return 'practicing'}
 function norm(s){return s.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[-–—]/g,'-').replace(/\s+/g,' ').trim()}
-function belongs(w){return w.level===level}
+function selectedPage(){const p=Number(state.studyPage);return Number.isInteger(p)&&p>=1&&p<=6?p:null}
+if(selectedPage()!==null){level=Math.ceil(selectedPage()/2);state.studyLevel=level}
+function belongs(w){const p=selectedPage();return w.level===level && (p===null || w.page===p)}
 function chooseWord(){
  newDay();
  const pool=WORDS.filter(belongs);
@@ -218,10 +226,13 @@ function chooseWord(){
  candidates.sort((a,b)=>((state.words[a.id]?.due||0)-(state.words[b.id]?.due||0))||((state.words[a.id]?.last||0)-(state.words[b.id]?.last||0)));
  return candidates[0];
 }
-function updateUI(){newDay();let pool=WORDS.filter(belongs);let n={confident:0,practicing:0,tricky:0};pool.forEach(w=>{let st=wordStatus(w);if(n[st]!=null)n[st]++});let p=Math.round(n.confident/150*100);
- $('levelCount').textContent=`${n.confident} of 150 mastered`;$('progressFill').style.width=p+'%';$('levelProgress').setAttribute('aria-valuenow',p);
- $('context').textContent=['🌱 One Bee','🌻 Two Bee','🏆 Three Bee'][level-1]+(mode==='weak'?' • Review':'');$('context').classList.toggle('review',mode==='weak');
- for(const k of ['confident','practicing','tricky']){$(k).textContent=n[k];$(k==='confident'?'confBar':k==='practicing'?'practiceBar':'trickyBar').style.width=(n[k]/150*100)+'%'}
+function updateUI(){newDay();let pool=WORDS.filter(belongs), total=pool.length, seen=pool.filter(w=>!!state.words[w.id]?.seen).length;let n={confident:0,practicing:0,tricky:0};pool.forEach(w=>{let st=wordStatus(w);if(n[st]!=null)n[st]++});let p=Math.round(n.confident/Math.max(total,1)*100);
+ $('levelCount').textContent=`${n.confident} of ${total} mastered`;$('progressFill').style.width=p+'%';$('levelProgress').setAttribute('aria-valuenow',p);
+ const page=selectedPage(),name=['One Bee','Two Bee','Three Bee'][level-1];
+ $('pageSelect').value=page===null?'all':String(page);
+ $('pageScope').textContent=page===null?`Pages ${level*2-1}–${level*2} · ${seen} of ${total} words introduced`:`Page ${page} · ${seen} of ${total} words introduced`;
+ $('context').textContent=['🌱 One Bee','🌻 Two Bee','🏆 Three Bee'][level-1]+(page!==null?` · Page ${page}`:'')+(mode==='weak'?' • Review':'');$('context').classList.toggle('review',mode==='weak');
+ for(const k of ['confident','practicing','tricky']){$(k).textContent=n[k];$(k==='confident'?'confBar':k==='practicing'?'practiceBar':'trickyBar').style.width=(n[k]/Math.max(total,1)*100)+'%'}
  $('points').textContent=state.stats.points.toLocaleString();$('streak').textContent=state.stats.streak;$('best').textContent=state.stats.best;
  $('accuracy').textContent=state.stats.attempts?Math.round(state.stats.firstTry/state.stats.attempts*100)+'%':'—';
  $('daily').textContent=Math.min(10,state.dayCorrect)+'/10';$('dailyBar').style.width=(Math.min(10,state.dayCorrect)*10)+'%';
@@ -232,7 +243,7 @@ function updateUI(){newDay();let pool=WORDS.filter(belongs);let n={confident:0,p
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
 function nextWord(){stopListening();clearSpokenAnswer();window.speechSynthesis?.cancel?.();current=chooseWord();tries=0;hintUsed=false;done=false;lastId=current?.id||lastId;step++;$('feedback').style.display='none';$('celebrate').style.display='none';$('answer').value='';$('answer').disabled=false;$('submit').style.display='';$('next').style.display='none';$('reveal').disabled=false;$('hint').disabled=false;$('skip').disabled=false;$('attemptInfo').textContent='No rush! You’ve got this 💜';
  $('playing').style.display=current?'':'none';$('empty').style.display=current?'none':'';
- if(!current){$('emptyText').textContent=mode==='weak'?'No tricky or in-progress words in this level. Great job!':'You have completed this selection. Choose another practice mode.';updateUI();return}
+ if(!current){$('emptyText').textContent=mode==='weak'?'No tricky or in-progress words in the selected page(s). Great job!':'You have completed this selection. Choose another page or practice mode.';updateUI();return}
  $('meaning').textContent=current.clue;
  let r=record(current);r.seen++;r.last=step;session.shown++;save();updateUI();updateSpokenControls();updateTypingControls();focusSpellingInput()}
 // Character personalities use English speech plus distinct pace, pitch, and encouragement.
@@ -303,12 +314,12 @@ function csv(){let head='Level,Page,Word,Status,Times Seen,Correct,First Try,Mis
 $('sayWord').onclick=revealWord;$('repeat').onclick=revealWord;$('sayMeaning').onclick=()=>{if(current)talk(current.clue,.9)};
 $('answerForm').addEventListener('submit',check);$('hint').onclick=showHint;$('reveal').onclick=()=>{if(current&&!done){tries=Math.max(tries,2);finish(false,true)}};
 $('next').onclick=nextWord;$('skip').onclick=skip;
-document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{level=Number(b.dataset.level);nextWord()});$('mode').onchange=e=>{mode=e.target.value;nextWord()};$('review').onclick=()=>{$('mode').value='weak';mode='weak';nextWord();document.querySelector('.panel[aria-label="Spelling practice"]').scrollIntoView({behavior:'smooth',block:'start'})};$('resetMode').onclick=()=>{$('mode').value='all';mode='all';nextWord()};
+document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{level=Number(b.dataset.level);state.studyLevel=level;state.studyPage='all';save();nextWord()});$('pageSelect').onchange=e=>{const p=Number(e.target.value);if(Number.isInteger(p)&&p>=1&&p<=6){state.studyPage=String(p);level=Math.ceil(p/2)}else{state.studyPage='all'}state.studyLevel=level;save();nextWord()};$('mode').onchange=e=>{mode=e.target.value;nextWord()};$('review').onclick=()=>{$('mode').value='weak';mode='weak';nextWord();document.querySelector('.panel[aria-label="Spelling practice"]').scrollIntoView({behavior:'smooth',block:'start'})};$('resetMode').onclick=()=>{$('mode').value='all';mode='all';nextWord()};
 $('settings').onclick=()=>{$('sounds').checked=state.sounds;populateVoices();syncVoiceRate();$('settingsDialog').showModal()};$('closeSettings').onclick=()=>$('settingsDialog').close();$('sounds').onchange=e=>{state.sounds=e.target.checked;save()};
-$('resetProgress').onclick=()=>{if(confirm('Erase ALL spelling progress, points, and history on this browser? This cannot be undone unless you exported a backup.')){stopListening();state=emptyState();setSpellingMode('type');populateVoices();syncVoiceRate();save();$('settingsDialog').close();step=0;nextWord();notify('Fresh start! 🐝')}};
+$('resetProgress').onclick=()=>{if(confirm('Erase ALL spelling progress, points, and history on this browser? This cannot be undone unless you exported a backup.')){stopListening();state=emptyState();level=1;setSpellingMode('type');populateVoices();syncVoiceRate();save();$('settingsDialog').close();step=0;nextWord();notify('Fresh start! 🐝')}};
 $('saveRace').onclick=()=> $('export').click();
 $('export').onclick=()=>downloadFile('nithya-spelling-progress.json',JSON.stringify(state,null,2),'application/json');$('import').onclick=()=>$('fileInput').click();
-$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let s=JSON.parse(await f.text());if(s.version!==1||!s.words||!s.stats)throw Error('Wrong file format');if(!confirm('Replace this browser’s current progress with the backup file?'))return;stopListening();state={...emptyState(),...s};setSpellingMode(state.inputMode);populateVoices();syncVoiceRate();step=Math.max(0,...Object.values(state.words).map(r=>r.last||0));save();nextWord();notify('Progress restored 🐝')}catch(err){alert('Could not restore that backup. Please choose a valid spelling-bee progress JSON file.')}finally{e.target.value=''}};
+$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let s=JSON.parse(await f.text());if(s.version!==1||!s.words||!s.stats)throw Error('Wrong file format');if(!confirm('Replace this browser’s current progress with the backup file?'))return;stopListening();state={...emptyState(),...s};level=selectedPage()!==null?Math.ceil(selectedPage()/2):(Number(state.studyLevel)>=1&&Number(state.studyLevel)<=3?Number(state.studyLevel):1);state.studyLevel=level;state.studyPage=selectedPage()!==null?String(selectedPage()):'all';setSpellingMode(state.inputMode);populateVoices();syncVoiceRate();step=Math.max(0,...Object.values(state.words).map(r=>r.last||0));save();nextWord();notify('Progress restored 🐝')}catch(err){alert('Could not restore that backup. Please choose a valid spelling-bee progress JSON file.')}finally{e.target.value=''}};
 $('report').onclick=report;$('closeReport').onclick=()=>$('reportDialog').close();$('exportReport').onclick=csv;
 window.addEventListener('keydown',e=>{if(e.key==='Enter'&&done&&!$('reportDialog').open&&!$('settingsDialog').open&&!$('rewardDialog').open){e.preventDefault();nextWord()}});
 

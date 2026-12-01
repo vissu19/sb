@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<title>Nithya's Spelling Bee — Page & Starting Word Practice 🐝</title>
+<title>Nithya's Spelling Bee — Column-Order Page Practice 🐝</title>
 <style>
 :root{--ink:#182341;--muted:#66738c;--sky:#eaf5ff;--cream:#fffbef;--gold:#ffca4b;--yellow:#ffeb9a;--blue:#3861c8;--light:#fff;--purple:#7250bc;--green:#1a9871;--red:#ce5479;--stroke:#dbe4f0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#e8ddff,transparent 45%),radial-gradient(ellipse at 0% 20%,#fff0b0,transparent 38%),#f4f8ff;color:var(--ink);font:500 16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
@@ -139,10 +139,10 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 <details class="word-start" id="wordStartDetails">
  <summary>🔤 Start practice from a specific word</summary>
  <div class="start-inner">
-   <label for="wordSelect">Choose a word from the selected study-list page:</label>
+   <label for="wordSelect">Choose a word (down each column, then across):</label>
    <select id="wordSelect" aria-label="Choose a starting word in original study-list order"><option value="">Choose a starting word…</option></select>
    <div class="start-foot"><span class="start-note" id="startNote" aria-live="polite">Choose a page, then select the word to start from.</span><button id="startReset" type="button" class="btn small ghost" hidden>↩ Practice full page</button></div>
-   <div class="tiny">The chosen word is first. Then new words follow the printed list order, with missed words returning for review. Close this panel while spelling so answers stay hidden.</div>
+   <div class="tiny">The chosen word is first. New words continue down the printed column, then into the next column; missed words still return for review. Close this panel while spelling so answers stay hidden.</div>
  </div>
 </details>
 <div class="grid">
@@ -199,7 +199,15 @@ const WORDS=[{"id":"1-1-1","level":1,"page":1,"word":"ran","accepted":["ran"],"c
 const $=id=>document.getElementById(id);
 const KEY='nithya-spelling-bee-v1';
 const byId=new Map(WORDS.map(w=>[w.id,w]));
-const wordPositions=new Map(WORDS.map((w,i)=>[w.id,i]));
+// Original study sheets are read down each column, then across to the next one.
+// Each stable ID records page-row-column (e.g. 3-2-3 means page 3, row 2, col 3).
+// Sort a separate view; never alter WORDS or the IDs stored in existing progress.
+function sheetPosition(w){const bits=w.id.split('-').map(Number);return {page:bits[0],row:bits[1],col:bits[2]}}
+const COLUMN_WORDS=[...WORDS].sort((a,b)=>{
+ const aPos=sheetPosition(a),bPos=sheetPosition(b);
+ return aPos.page-bPos.page || aPos.col-bPos.col || aPos.row-bPos.row;
+});
+const wordPositions=new Map(COLUMN_WORDS.map((w,i)=>[w.id,i]));
 const emptyState=()=>({version:1,unlocked:0,spentBreaks:0,stats:{points:0,streak:0,best:0,correct:0,firstTry:0,attempts:0},words:{},history:[],day:'',dayCorrect:0,sounds:true,voiceURI:'',voiceRate:0.85,voiceStyle:'coach',inputMode:'type',studyPage:'all',studyLevel:1,startWordId:null});
 let state=emptyState();
 try{let saved=JSON.parse(localStorage.getItem(KEY)||'null'); if(saved&&saved.version===1){state={...emptyState(),...saved,stats:{...emptyState().stats,...saved.stats}}}}catch(e){}
@@ -215,14 +223,14 @@ if(selectedPage()!==null){level=Math.ceil(selectedPage()/2);state.studyLevel=lev
 function belongs(w){const p=selectedPage();return w.level===level && (p===null || w.page===p)}
 function activeStartWord(){const w=byId.get(state.startWordId);return w && w.level===level && selectedPage()===w.page ? w:null}
 function practiceBelongs(w){if(!belongs(w))return false;const start=activeStartWord();return !start||(w.page===start.page && wordPositions.get(w.id)>=wordPositions.get(start.id))}
-// Keep the word list in the same left-to-right, top-to-bottom order as the PDF.
+// List words top-to-bottom in each printed column, then move left-to-right.
 function renderStartWordPicker(){
  const key=`${level}:${selectedPage()===null?'all':selectedPage()}`;
  if(key!==wordPickerKey){
    const select=$('wordSelect');select.replaceChildren(new Option('Choose a starting word…',''));
-   const available=WORDS.filter(belongs);
+   const available=COLUMN_WORDS.filter(belongs);
    for(const page of [...new Set(available.map(w=>w.page))]){
-     const group=document.createElement('optgroup');group.label=`Page ${page}`;
+     const group=document.createElement('optgroup');group.label=`Page ${page} · columns 1–4, top to bottom`;
      available.filter(w=>w.page===page).forEach((w,i)=>{
        const option=document.createElement('option');option.value=w.id;option.textContent=`${i+1}. ${w.word}`;group.appendChild(option);
      });
@@ -232,8 +240,8 @@ function renderStartWordPicker(){
  }
  const start=activeStartWord();
  if(start){
-   const inPage=WORDS.filter(w=>w.page===start.page), position=inPage.findIndex(w=>w.id===start.id)+1;
-   $('startNote').textContent=`Starting at #${position} of ${inPage.length} on page ${start.page}. Progress is still saved for the whole page.`;
+   const inPage=COLUMN_WORDS.filter(w=>w.page===start.page), position=inPage.findIndex(w=>w.id===start.id)+1, cell=sheetPosition(start);
+   $('startNote').textContent=`Starting at #${position} of ${inPage.length} (column ${cell.col}, row ${cell.row}) on page ${start.page}. Progress remains saved.`;
  }else{
    $('startNote').textContent=selectedPage()===null?`Choose from pages ${level*2-1}–${level*2}, or pick a single page above.`:`${WORDS.filter(w=>w.page===selectedPage()).length} words available on page ${selectedPage()}.`;
  }
@@ -247,7 +255,7 @@ function chooseWord(){
   if(first && practiceBelongs(first))return first; // Always honor the selected word, even if previously practiced.
  }
  const start=activeStartWord();
- const pool=WORDS.filter(practiceBelongs);
+ const pool=COLUMN_WORDS.filter(practiceBelongs);
  const unseen=pool.filter(w=>wordStatus(w)==='new');
  const previously=pool.filter(w=>wordStatus(w)!=='new' && w.id!==lastId);
  const dueTricky=previously.filter(w=>{
@@ -255,7 +263,7 @@ function chooseWord(){
    return (r.misses||0)>0 && r.due<=step && wordStatus(w)!=='confident';
  });
  // Explicit New words mode never repeats any word already presented.
- if(mode==='fresh')return unseen.length?(start?unseen[0]:unseen[Math.floor(Math.random()*unseen.length)]):null;
+ if(mode==='fresh')return unseen.length?((start||selectedPage()!==null)?unseen[0]:unseen[Math.floor(Math.random()*unseen.length)]):null;
  if(mode==='weak'){
    const weak=previously.filter(w=>wordStatus(w)==='tricky'||wordStatus(w)==='practicing');
    if(!weak.length)return null;
@@ -271,7 +279,7 @@ function chooseWord(){
    dueTricky.sort((a,b)=>(state.words[a.id].due-state.words[b.id].due)||((state.words[b.id].misses||0)-(state.words[a.id].misses||0)));
    return dueTricky[0];
  }
- if(unseen.length)return start?unseen[0]:unseen[Math.floor(Math.random()*unseen.length)];
+ if(unseen.length)return (start||selectedPage()!==null)?unseen[0]:unseen[Math.floor(Math.random()*unseen.length)];
  if(!previously.length){
    if(start)return pool.find(w=>wordStatus(w)!=='confident')||null;
    return pool.find(w=>w.id!==lastId)||pool[0]||null;

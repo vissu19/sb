@@ -125,6 +125,48 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 .order-pill{display:inline-block;margin-left:5px;padding:3px 8px;border-radius:99px;background:#e8defe;color:#4c337d;font-size:11px;font-weight:850;vertical-align:middle}
 .practice-order-help{margin:0;font-size:12px;color:#536482;line-height:1.45}
 @media(max-width:620px){.word-start summary{padding:11px 13px}.word-start .start-inner{padding:11px 13px}}
+
+/* Parent Judge mode — compact, accessible, no auto-grading of speech */
+.mode-picker{display:flex;align-items:center;gap:9px;margin:13px 0;flex-wrap:wrap;background:#fff;border:1px solid #e3def4;border-radius:17px;padding:9px}
+.mode-picker .btn{flex:1;min-width:125px}
+.mode-picker .btn[aria-pressed="true"]{background:#7654b8;color:#fff;border-color:#7654b8;box-shadow:0 3px 10px #7152b42c}
+.mode-hidden{display:none!important}
+.judge-panel [hidden]{display:none!important}
+.judge-options{margin:8px 0;border:1px solid #e8e0f6;border-radius:14px;overflow:hidden}
+.judge-options summary{cursor:pointer;background:#f4f2fc;padding:13px 15px;font-size:14px;font-weight:850;color:#524479}
+.judge-options .judge-filters{border:0;border-top:1px solid #e8e0f6;border-radius:0}
+.judge-panel{background:#fff;border:1px solid #ded8ed;border-radius:22px;padding:18px;box-shadow:0 9px 25px #30205010;margin:12px 0 22px}
+.judge-panel h2{margin:0 0 6px;color:#422e67;font-size:25px}
+.judge-helper{color:#566580;font-size:13px;line-height:1.5;margin:4px 0 16px}
+.judge-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;background:#f7f5ff;border:1px solid #e6def9;padding:14px;border-radius:17px}
+.judge-filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:850;color:#544574}
+.judge-filters select{display:block;width:100%;font-size:15px;border:1px solid #c6bade;border-radius:10px;background:#fff;color:#242642;padding:11px;min-width:0}
+.judge-wide{grid-column:1 / -1}
+.judge-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:13px 0;justify-content:space-between}
+.judge-toolbar .judge-toggle{font-size:13px;color:#4c5265;display:flex;gap:7px;align-items:center}
+.judge-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:13px 0}
+.judge-pill{font-size:12px;font-weight:850;background:#f3f1ff;color:#56448a;border:1px solid #e0d8f7;border-radius:99px;padding:7px 11px}
+.judge-card{background:linear-gradient(145deg,#f3efff,#f8fdff);border:2px solid #dbcefc;border-radius:20px;padding:20px;min-height:255px}
+.judge-card h3{font-size:23px;margin:8px 0;color:#30254e}
+.judge-word-cover{border:2px dashed #bdb2d8;border-radius:15px;padding:18px;text-align:center;min-height:92px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#625483;background:#fff}
+.judge-word-cover.revealed{color:#2c3354;border-style:solid;background:#fffaf0;letter-spacing:1px}
+.judge-accepted{font-size:12px;color:#6b6181;margin-top:6px;text-align:center}
+.judge-voice-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.judge-voice-actions .btn{flex:1;min-width:130px;font-size:16px}
+.judge-judge-actions{display:flex;gap:10px;flex-wrap:wrap;margin:13px 0 5px}
+.judge-judge-actions .btn{flex:1;min-width:130px;font-size:17px;padding:14px}
+.judge-positive{background:#def9ea!important;color:#17643a!important;border:1px solid #85d5ab!important}
+.judge-negative{background:#ffe3e6!important;color:#a62242!important;border:1px solid #e7a0ad!important}
+.judge-call{font-size:16px;font-weight:800;margin:12px 0;min-height:28px;color:#584878}
+.judge-summary{font-size:14px;color:#53637d;line-height:1.5}
+.judge-next{width:100%;min-height:54px;font-size:18px!important;font-weight:950}
+.judge-next:disabled,.judge-judge-actions button:disabled{opacity:.5;cursor:not-allowed}
+.judge-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+.judge-progress-bar{background:#e4e0f1;border-radius:99px;height:11px;overflow:hidden}
+.judge-progress-bar div{height:100%;width:0;background:linear-gradient(90deg,#5b9fdb,#8d6bc9);transition:width .3s}
+.judge-empty{padding:20px;text-align:center;color:#4e456c}
+.judge-judge-actions button:focus-visible,.judge-voice-actions button:focus-visible{outline:3px solid #ffb348;outline-offset:2px}
+@media(max-width:650px){.judge-panel{padding:13px}.judge-filters{padding:10px;gap:8px}.judge-card{padding:13px}.judge-voice-actions .btn{min-width:115px}.judge-judge-actions .btn{min-width:125px}.judge-panel h2{font-size:21px}}
 </style>
 </head>
 <body>
@@ -136,6 +178,49 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 <section class="race" aria-label="The road to 450 mastered words"><div class="race-head"><div><h2>🏁 Race to the Golden Hive</h2><div class="sub">Master each word twice in a row on the first try to move your racer</div></div><strong id="raceScore">0 / 450 mastered</strong></div><div class="race-track" id="raceTrack" aria-label="18 checkpoints of 25 words each"></div><div class="race-foot"><span id="checkpointText">Next checkpoint: 25 different words spelled correctly</span><span id="ticketText">🎮 0 game breaks available</span></div><div class="badge-case" id="badgeCase"><span class="tiny">Earn your first badge after 25 unique correct words!</span></div><div style="margin-top:9px"><button class="btn small gold" id="openArcade">🎮 Mini-game arcade</button> <button class="btn small" id="saveRace">💾 Back up my race</button></div></section>
 </div>
 </details>
+
+<section class="mode-picker" role="group" aria-label="Choose a spelling practice experience">
+ <button type="button" class="btn" id="soloPracticeTab" aria-pressed="true">⌨️ Solo Practice</button>
+ <button type="button" class="btn" id="parentJudgeTab" aria-pressed="false">👩‍⚖️ Parent Judge</button>
+</section>
+<section id="judgePanel" class="judge-panel mode-hidden" aria-label="Parent Judge spelling mode">
+ <h2>👩‍⚖️ Parent Judge · Spelling Bee</h2>
+ <p class="judge-helper">For parent-led oral practice. Tap <b>Read word</b> to announce it. Nithya spells aloud; you decide whether it matches the original sheet. <b>No microphone or speech transcription is needed.</b> The spelling stays hidden until you choose to reveal it.</p>
+ <details id="judgeOptions" class="judge-options"><summary>⚙️ Level, page, starting word &amp; filters</summary>
+ <div class="judge-filters">
+  <label>Bee list<select id="judgeLevel"><option value="1">One Bee</option><option value="2">Two Bee</option><option value="3">Three Bee</option></select></label>
+  <label>Original page<select id="judgePage"></select></label>
+  <label class="judge-wide">Start at word (listed down columns, then across)<select id="judgeStart"></select></label>
+  <label>Word order<select id="judgeOrder"><option value="ordered">📚 Original column order</option><option value="random">🎲 Random after starting word</option></select></label>
+  <label>Include words<select id="judgeStatus"><option value="all">All words</option><option value="new">Not yet practiced</option><option value="review">Needs more practice</option><option value="confident">Already mastered</option></select></label>
+ </div></details>
+ <div class="judge-toolbar">
+  <button type="button" id="judgeRestart" class="btn small">↻ Start selected list</button>
+  <label class="judge-toggle"><input id="judgeAutoRead" type="checkbox" checked> Automatically read after Next</label>
+ </div>
+ <div class="judge-meta"><span class="judge-pill" id="judgeProgressText">Word 1 / 150</span><span class="judge-pill" id="judgeLocation">Three Bee • Page 5</span><span class="judge-pill" id="judgeCorrectCount">✅ 0 correct</span><span class="judge-pill" id="judgeWrongCount">❌ 0 incorrect</span></div>
+ <div class="judge-progress-bar" aria-label="Current judge selection progress"><div id="judgeProgressFill"></div></div>
+ <div id="judgePlaying">
+  <div class="judge-card">
+   <div class="label">CURRENT WORD — SPELLING HIDDEN FROM STUDENT</div>
+   <div id="judgeWord" class="judge-word-cover">🔒 Word hidden · Press Read word</div>
+   <div id="judgeVariants" class="judge-accepted" hidden></div>
+   <div class="judge-voice-actions">
+    <button type="button" id="judgeSay" class="btn gold">🔊 Read word aloud</button>
+    <button type="button" id="judgeSlow" class="btn">🐢 Say slowly</button>
+    <button type="button" id="judgeClue" class="btn">📖 Read meaning</button>
+   </div>
+   <button type="button" id="judgeReveal" class="btn small ghost">👁️ Show spelling to judge</button>
+   <div class="tiny" style="margin-top:10px">Use the device's volume buttons to make the pronunciation louder. Parent may also read the word aloud directly.</div>
+  </div>
+  <p id="judgeCall" class="judge-call" role="status" aria-live="polite">Listen to Nithya's spelling, then mark your decision.</p>
+  <div class="judge-judge-actions"><button type="button" id="judgeCorrect" class="btn judge-positive">✅ Correct</button><button type="button" id="judgeWrong" class="btn judge-negative">❌ Incorrect</button></div>
+  <p class="judge-summary">Nothing is marked automatically. Once you mark the answer, use <b>Next word</b> when Nithya is ready. If you tapped the wrong result, you can change it before continuing.</p>
+  <div class="judge-bottom"><span id="judgeNextInfo" class="tiny">Waiting for your call</span></div>
+  <button type="button" id="judgeNext" class="btn gold judge-next" disabled>Next word →</button>
+ </div>
+ <div id="judgeComplete" class="judge-empty" hidden><h3>🏁 Finished this selection!</h3><p>Well done! Choose a different page or start again. Missed words remain recorded for future review.</p><button type="button" class="btn primary" id="judgeAgain">↻ Practice this selection again</button></div>
+</section>
 <nav class="levels" aria-label="Difficulty level"><button class="level active" data-level="1"><span class="bubble">🌱</span> One Bee</button><button class="level" data-level="2"><span class="bubble">🌻</span> Two Bee</button><button class="level" data-level="3"><span class="bubble">🏆</span> Three Bee</button></nav>
 <div class="page-filter"><label for="pageSelect">📄 <b>Practice study-list page</b></label><select id="pageSelect" aria-label="Choose an original Spelling Bee study-list page"><option value="all">Both pages in this Bee level</option><option value="1">Page 1 · One Bee (76 words)</option><option value="2">Page 2 · One Bee (74 words)</option><option value="3">Page 3 · Two Bee (76 words)</option><option value="4">Page 4 · Two Bee (74 words)</option><option value="5">Page 5 · Three Bee (67 words)</option><option value="6">Page 6 · Three Bee (83 words)</option></select><span class="page-scope" id="pageScope" aria-live="polite">All pages in this level</span></div>
 <details class="word-start" id="wordStartDetails">
@@ -333,7 +418,7 @@ const CHARACTERS={
 function currentCharacter(){return CHARACTERS[state.voiceStyle]||CHARACTERS.coach}
 function chooseCheer(){let lines=currentCharacter().cheers;return lines[Math.floor(Math.random()*lines.length)]}
 function talk(text,rate=.87){if(!('speechSynthesis' in window)){notify('Speech is unavailable in this browser. Try Chrome, Safari, or Edge.');return}
- stopListening();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),character=currentCharacter();
+ stopListening();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),character=currentCharacter();u.volume=1;
  const speed=Number(state.voiceRate)||.85;
  u.rate=Math.max(.61,Math.min(1.31,speed*character.rate*(rate/.87)));
  u.pitch=character.pitch;u.lang='en-US';
@@ -652,6 +737,134 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListeni
 $('settingsDialog').addEventListener('close',()=>{window.speechSynthesis?.cancel?.()});
 setSpellingMode(state.inputMode||'type',false);populateVoices();syncVoiceRate();renderLiveSpeech();
 
-newDay();nextWord();
+
+/* Parent Judge. Uses the exact WORDS/COLUMN_WORDS bank and shared v1 save format. */
+const JUDGE_DEFAULT={active:false,level:3,page:'5',startId:'',order:'ordered',status:'all',autoRead:true,queue:[],index:0,grade:null,sessionCorrect:0,sessionWrong:0,baseline:null};
+function judgeEnsure(){state.judge={...JUDGE_DEFAULT,...(state.judge||{})};const j=state.judge;
+ if(![1,2,3].includes(Number(j.level)))j.level=3;
+ if(!['all','new','review','confident'].includes(j.status))j.status='all';
+ if(!['ordered','random'].includes(j.order))j.order='ordered';
+ if(!Array.isArray(j.queue))j.queue=[];
+ j.index=Math.max(0,Math.min(Number(j.index)||0,j.queue.length));
+}
+function judgeScope(){const j=state.judge;return COLUMN_WORDS.filter(w=>w.level===Number(j.level)&&(j.page==='all'||w.page===Number(j.page)))}
+function judgeFilter(w){const s=wordStatus(w),status=state.judge.status;
+ return status==='all'||(status==='new'&&s==='new')||(status==='review'&&(s==='tricky'||s==='practicing'))||(status==='confident'&&s==='confident')}
+function judgeUpdateSelectors(){const j=state.judge;
+ $('judgeLevel').value=String(j.level);
+ const pg=$('judgePage');pg.replaceChildren();pg.add(new Option(`Both pages · ${Number(j.level)*2-1} and ${Number(j.level)*2}`,'all'));
+ for(const p of [j.level*2-1,j.level*2])pg.add(new Option(`Page ${p} · ${COLUMN_WORDS.filter(w=>w.page===p).length} words`,String(p)));
+ if(j.page!=='all' && ![String(j.level*2-1),String(j.level*2)].includes(String(j.page)))j.page='all';
+ pg.value=j.page;
+ const picker=$('judgeStart');picker.replaceChildren(new Option('Beginning of selected page(s)',''));
+ const eligible=judgeScope();for(const page of [...new Set(eligible.map(w=>w.page))]){
+  const group=document.createElement('optgroup');group.label=`Page ${page} — top to bottom by column`;
+  eligible.filter(w=>w.page===page).forEach((w,k)=>{const opt=new Option(`${k+1}. ${w.word}`,w.id);group.appendChild(opt)});picker.add(group);
+ }
+ if(j.startId && !eligible.some(w=>w.id===j.startId))j.startId='';
+ picker.value=j.startId;
+ $('judgeOrder').value=j.order;$('judgeStatus').value=j.status;$('judgeAutoRead').checked=!!j.autoRead;
+}
+function judgeBuildQueue(){const j=state.judge;let pool=judgeScope();
+ const start=j.startId, startAt=start?pool.findIndex(w=>w.id===start):0;
+ if(startAt>=0)pool=pool.slice(startAt);
+ pool=pool.filter(judgeFilter);
+ // The selected starting word is the first item when it matches the chosen status filter.
+ if(j.order==='random'&&pool.length>1){
+  const first=pool.shift();for(let i=pool.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pool[i],pool[k]]=[pool[k],pool[i]]}pool.unshift(first);
+ }
+ j.queue=pool.map(w=>w.id);j.index=0;j.grade=null;j.sessionCorrect=0;j.sessionWrong=0;j.baseline=null;save();judgeRender();
+}
+function judgeCurrentWord(){const j=state.judge;return byId.get(j.queue[j.index])||null}
+function judgeCurrentWasGraded(){const j=state.judge;return !!(j.grade&&j.grade.id===j.queue[j.index])}
+function judgeRender(){const j=state.judge,w=judgeCurrentWord();$('judgePlaying').hidden=!w;$('judgeComplete').hidden=!!w;
+ const total=j.queue.length;
+ $('judgeProgressText').textContent=w?`Word ${j.index+1} of ${total}`:`${total} words in selection · finished`;
+ $('judgeProgressFill').style.width=(total?Math.round(j.index/total*100):0)+'%';
+ $('judgeCorrectCount').textContent=`✅ ${j.sessionCorrect} correct`;
+ $('judgeWrongCount').textContent=`❌ ${j.sessionWrong} incorrect`;
+ if(!w){$('judgeLocation').textContent='Select a page or restart';return}
+ const pos=sheetPosition(w);$('judgeLocation').textContent=`${['One','Two','Three'][w.level-1]} Bee · Page ${w.page} · Column ${pos.col} · Row ${pos.row}`;
+ $('judgeWord').textContent='🔒 Hidden from student';$('judgeWord').classList.remove('revealed');
+ $('judgeVariants').hidden=true;$('judgeReveal').textContent='👁️ Show spelling to judge';
+ const rated=judgeCurrentWasGraded();
+ $('judgeCorrect').disabled=false;$('judgeWrong').disabled=false;
+ $('judgeNext').disabled=!rated;
+ $('judgeNext').textContent=j.index+1===total?'Finish selection →':'Next word →';
+ $('judgeCall').textContent=rated?(j.grade.good?'✅ Marked correct. Press Next when Nithya is ready.':'❌ Marked incorrect. You can reveal the answer privately before Next.'):'Listen to Nithya, then mark your decision.';
+ $('judgeNextInfo').textContent=rated?'Decision saved. Press Next to continue.':'Waiting for your call';
+ 
+}
+function judgeReveal(){const w=judgeCurrentWord();if(!w)return;const box=$('judgeWord');const willShow=!box.classList.contains('revealed');box.classList.toggle('revealed',willShow);
+ box.textContent=willShow?w.word:'🔒 Hidden from student';
+ $('judgeVariants').hidden=!willShow||w.accepted.length<2;
+ $('judgeVariants').textContent=willShow&&w.accepted.length>1?'Accepted forms on the source list: '+w.accepted.join(' / '):'';
+ $('judgeReveal').textContent=willShow?'🙈 Hide spelling':'👁️ Show spelling to judge';
+}
+function judgeSpeakWord(rate=.76){const w=judgeCurrentWord();if(!w)return;
+ talk(w.word,rate);
+}
+function judgeUndo(){const j=state.judge,b=j.baseline;if(!b||!judgeCurrentWasGraded())return;
+ const id=j.queue[j.index];if(b.record===null)delete state.words[id];else state.words[id]=JSON.parse(JSON.stringify(b.record));
+ state.stats=JSON.parse(JSON.stringify(b.stats));state.day=b.day;state.dayCorrect=b.dayCorrect;
+ state.history=b.history;step=b.step;
+ j.sessionCorrect=b.sessionCorrect;j.sessionWrong=b.sessionWrong;
+ j.grade=null;j.baseline=null;
+}
+function judgeRate(good){const j=state.judge,w=judgeCurrentWord();if(!w)return;
+ if(judgeCurrentWasGraded())judgeUndo();
+ const savedRecord=state.words[w.id]?JSON.parse(JSON.stringify(state.words[w.id])):null;
+ j.baseline={record:savedRecord,stats:JSON.parse(JSON.stringify(state.stats)),day:state.day,dayCorrect:state.dayCorrect,history:JSON.parse(JSON.stringify(state.history)),step,sessionCorrect:j.sessionCorrect,sessionWrong:j.sessionWrong};
+ step++;const r=record(w);r.seen++;r.last=step;state.stats.attempts++;
+ if(good){r.correct++;r.firstTry++;r.consecutive++;r.confidence=Math.min(5,(r.confidence||0)+1);r.due=step+(r.consecutive>=2?25:8);
+  state.stats.correct++;state.stats.firstTry++;state.stats.streak++;state.stats.best=Math.max(state.stats.best,state.stats.streak);state.stats.points+=25;
+  newDay();state.dayCorrect++;j.sessionCorrect++;playSound();
+ }else{r.misses++;r.consecutive=0;r.confidence=Math.max(0,(r.confidence||0)-2);r.due=step+4;state.stats.streak=0;j.sessionWrong++}
+ state.history.push({id:w.id,time:Date.now(),good,first:good,judge:true});state.history=state.history.slice(-250);
+ j.grade={id:w.id,good};save();updateUI();judgeRender();
+ // Unlike solo practice, don't automatically launch mini-games during judging.
+}
+function judgeNextWord(){const j=state.judge;if(!judgeCurrentWasGraded())return;
+ window.speechSynthesis?.cancel?.();
+ j.index++;j.grade=null;j.baseline=null;$('judgeOptions').open=false;save();judgeRender();
+ if(j.autoRead && judgeCurrentWord())judgeSpeakWord();
+}
+function judgeSwitch(active){judgeEnsure();const j=state.judge;j.active=!!active;
+ $('soloPracticeTab').setAttribute('aria-pressed',String(!active));$('parentJudgeTab').setAttribute('aria-pressed',String(!!active));
+ const hide=sel=>document.querySelector(sel)?.classList.toggle('mode-hidden',!!active);
+ hide('nav.levels');hide('.page-filter');hide('.word-start');hide('main .grid');
+ $('judgePanel').classList.toggle('mode-hidden',!active);
+ if(active){stopListening();window.speechSynthesis?.cancel?.();$('judgeOptions').open=false;judgeUpdateSelectors();judgeRender();}
+ else if(!current)nextWord();
+ save();
+}
+function judgeInit(){judgeEnsure();judgeUpdateSelectors();
+ if(!state.judge.queue.length){judgeBuildQueue();}
+ else if(!state.judge.queue.every(id=>byId.has(id))){judgeBuildQueue();}
+ judgeSwitch(!!state.judge.active);
+}
+$('soloPracticeTab').onclick=()=>judgeSwitch(false);
+$('parentJudgeTab').onclick=()=>judgeSwitch(true);
+$('judgeLevel').onchange=e=>{state.judge.level=Number(e.target.value);state.judge.page=String(state.judge.level*2-1);state.judge.startId='';judgeUpdateSelectors();judgeBuildQueue()};
+$('judgePage').onchange=e=>{state.judge.page=e.target.value;state.judge.startId='';judgeUpdateSelectors();judgeBuildQueue()};
+$('judgeStart').onchange=e=>{state.judge.startId=e.target.value;judgeBuildQueue()};
+$('judgeOrder').onchange=e=>{state.judge.order=e.target.value;judgeBuildQueue()};
+$('judgeStatus').onchange=e=>{state.judge.status=e.target.value;judgeBuildQueue()};
+$('judgeAutoRead').onchange=e=>{state.judge.autoRead=e.target.checked;save()};
+$('judgeRestart').onclick=()=>{$('judgeOptions').open=false;judgeBuildQueue();};
+$('judgeAgain').onclick=()=>judgeBuildQueue();
+$('judgeSay').onclick=()=>judgeSpeakWord(.80);
+$('judgeSlow').onclick=()=>judgeSpeakWord(.62);
+$('judgeClue').onclick=()=>{const w=judgeCurrentWord();if(w)talk(w.clue,.91)};
+$('judgeReveal').onclick=judgeReveal;
+$('judgeCorrect').onclick=()=>judgeRate(true);
+$('judgeWrong').onclick=()=>judgeRate(false);
+$('judgeNext').onclick=judgeNextWord;
+
+// Keep older progress exports importable; judge session settings are added automatically.
+const originalRestore=$('fileInput').onchange;
+$('fileInput').onchange=async function(e){await originalRestore.call(this,e);judgeEnsure();judgeUpdateSelectors();if(!state.judge.queue.length)judgeBuildQueue();judgeSwitch(!!state.judge.active)};
+
+newDay();if(state.judge?.active){updateUI();}else{nextWord();}judgeInit();
 </script>
 </body></html>
